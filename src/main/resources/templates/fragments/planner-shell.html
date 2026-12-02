@@ -7,8 +7,18 @@
      no need to duplicate it here. */-->
 <body>
 
-	<!--/* Top navbar - identical shape to the vendor one, just pointed at /planner/events. */-->
-	<div th:fragment="topnavbar" class="navbar navbar-dark navbar-expand-lg navbar-static border-bottom border-bottom-white border-opacity-10" style="--navbar-padding-y:0.4rem;">
+	<!--/* Top navbar - identical shape to the vendor one, just pointed at /planner/events.
+	     th:block so the admin "viewing as" banner (impersonatingByAdmin comes from
+	     VendorNavBadgeModelAttributes) and the navbar are both dropped in. */-->
+	<th:block th:fragment="topnavbar">
+	<div th:if="${impersonatingByAdmin}" class="bg-warning text-dark text-center py-2 fs-sm fw-semibold">
+		<i class="ph-eye me-1"></i>
+		Viewing this planner's account as admin
+		<form th:action="@{/admin/planners/exit-impersonation}" method="post" class="d-inline ms-2">
+			<button type="submit" class="btn btn-dark btn-sm py-0 px-2">Exit</button>
+		</form>
+	</div>
+	<div class="navbar navbar-dark navbar-expand-lg navbar-static border-bottom border-bottom-white border-opacity-10" style="--navbar-padding-y:0.4rem;">
 		<div class="container-fluid">
 			<div class="d-flex d-lg-none me-2">
 				<button type="button" class="navbar-toggler sidebar-mobile-main-toggle rounded">
@@ -55,6 +65,7 @@
 			</ul>
 		</div>
 	</div>
+	</th:block>
 
 	<!--/* Main sidebar - lists the planner's events instead of static nav links. */-->
 	<div th:fragment="sidebar(events, activeEventId)" class="sidebar sidebar-dark sidebar-main sidebar-expand-lg">

@@ -35,7 +35,9 @@
 						<span>Not connected to eventsrus-backend right now - log out and back in to retry.</span>
 					</div>
 
-					<div class="card" th:unless="${backendUnavailable}">
+					<div th:if="${plannersError}" class="alert alert-danger" th:text="${plannersError}"></div>
+
+						<div class="card" th:unless="${backendUnavailable}">
 						<div class="card-header d-flex align-items-center">
 							<h6 class="mb-0">All Planners</h6>
 							<span class="badge bg-primary ms-auto" th:text="${#lists.size(planners)} + ' total'">0 total</span>
@@ -71,9 +73,11 @@
 												<div class="fs-sm"><span class="text-muted">Signed up from:</span> <span th:text="${planner.signupSourceLabel()}">Website</span></div>
 											</td>
 										<td class="text-end">
-											<a th:href="@{/admin/planners/{id}(id=${planner.id()})}" class="btn btn-light btn-sm">
-												<i class="ph-eye me-1"></i> View Profile
-											</a>
+											<form th:action="@{'/admin/planners/' + ${planner.id()} + '/view-account'}" method="post">
+												<button type="submit" class="btn btn-light btn-sm">
+													<i class="ph-eye me-1"></i> View Planner
+												</button>
+											</form>
 										</td>
 									</tr>
 								</tbody>

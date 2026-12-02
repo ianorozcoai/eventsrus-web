@@ -81,6 +81,31 @@ public class AdminController {
         return "admin/planners";
     }
 
+    /** "View Planner" - opens this planner's real account for the admin; the admin's own session is untouched. */
+    @PostMapping("/planners/{userId}/view-account")
+    public String viewPlannerAccount(@PathVariable Long userId, HttpSession session, RedirectAttributes redirectAttributes) {
+        String jwt = AdminSession.token(session);
+        if (jwt == null) {
+            redirectAttributes.addFlashAttribute("plannersError", "Not connected to eventsrus-backend right now - log out and back in to retry.");
+            return "redirect:/admin/planners";
+        }
+        try {
+            BackendAuthResponse auth = backendClient.impersonatePlanner(jwt, userId, AdminSession.username(session));
+            WebSession.store(session, auth);
+            WebSession.markImpersonating(session);
+        } catch (BackendApiException e) {
+            redirectAttributes.addFlashAttribute("plannersError", e.getMessage());
+            return "redirect:/admin/planners";
+        }
+        return "redirect:/planner/dashboard";
+    }
+
+    @PostMapping("/planners/exit-impersonation")
+    public String exitPlannerImpersonation(HttpSession session) {
+        WebSession.clear(session);
+        return "redirect:/admin/planners";
+    }
+
     @GetMapping("/planners/{id}")
     public String plannerProfile(@PathVariable long id, HttpSession session, Model model) {
         model.addAttribute("activePage", "planners");

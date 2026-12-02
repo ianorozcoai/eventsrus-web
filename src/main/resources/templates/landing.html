@@ -6,7 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 	<title>EventsRUs: find trusted event suppliers in the Philippines</title>
 	<th:block th:replace="~{fragments/seo :: meta('/', 'EventsRUs: find trusted event suppliers in the Philippines', 'Plan your wedding, debut or birthday with EventsRUs. Get matched with verified suppliers near you, compare quotes and book in one place. Free for planners, in the Philippines.')}"></th:block>
-	<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://eventsrus.app/#org","name":"EventsRUs","url":"https://eventsrus.app/","logo":"https://eventsrus.app/assets/images/apple-touch-icon.png","email":"support@eventsrus.app","telephone":"+639075116813","address":{"@type":"PostalAddress","streetAddress":"917B Grass Residences Tower 1, Nueva Vizcaya St.","addressLocality":"Quezon City","postalCode":"1104","addressCountry":"PH"}},{"@type":"WebSite","@id":"https://eventsrus.app/#site","url":"https://eventsrus.app/","name":"EventsRUs","publisher":{"@id":"https://eventsrus.app/#org"}}]}</script>
+	<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://eventsrus.app/#org","name":"EventsRUs","url":"https://eventsrus.app/","logo":"https://eventsrus.app/assets/images/apple-touch-icon.png","email":"support@eventsrus.app","telephone":"+639075116813","address":{"@type":"PostalAddress","streetAddress":"917B Grass Residences Tower 1, Nueva Vizcaya St.","addressLocality":"Quezon City","postalCode":"1104","addressCountry":"PH"},"sameAs":["https://www.facebook.com/eventsrusofficial","https://www.facebook.com/groups/1795213171562443","https://www.youtube.com/@EventsRUsPH","https://www.instagram.com/eventsrusofficial/","https://www.tiktok.com/@eventsrusofficial"]},{"@type":"WebSite","@id":"https://eventsrus.app/#site","url":"https://eventsrus.app/","name":"EventsRUs","inLanguage":["en","fil"],"publisher":{"@id":"https://eventsrus.app/#org"}},{"@type":"MobileApplication","name":"EventsRUs","operatingSystem":"ANDROID, IOS","applicationCategory":"BusinessApplication","description":"Connects event planners and event suppliers in the Philippines. Free for planners.","installUrl":["https://play.google.com/store/apps/details?id=com.eventsrus.eventsrus_ui","https://apps.apple.com/ph/app/eventsrus/id6833962913"],"offers":{"@type":"Offer","price":"0","priceCurrency":"PHP"},"publisher":{"@id":"https://eventsrus.app/#org"}}]}</script>
 
 	<link rel="icon" type="image/svg+xml" th:href="@{/assets/images/icon.svg}">
 	<link rel="icon" type="image/png" sizes="32x32" th:href="@{/assets/images/favicon-32x32.png}">
@@ -343,7 +343,7 @@
 					<a th:href="@{/planner/}" class="btn btn-primary pill-btn">I'm Planning an Event</a>
 				</div>
 				<div class="col-lg-6">
-					<img th:src="@{/assets/images/wedding.jpg}" alt="Planner celebrating a wedding" class="feature-photo">
+					<img th:src="@{/assets/images/wedding.jpg}" alt="Planner celebrating a wedding" class="feature-photo" width="1400" height="933" loading="lazy">
 				</div>
 			</div>
 		</div>
@@ -371,14 +371,14 @@
 						</li>
 					</ul>
 					<div class="d-flex flex-wrap gap-2">
-						<a th:href="@{/vendor/}" class="btn pill-btn text-white" style="background:var(--orange);">I'm a Supplier</a>
+						<a th:href="@{/partner/}" class="btn pill-btn text-white" style="background:var(--orange);">I'm a Supplier</a>
 						<a href="https://cal.com/eventsrus/vendor-onboarding-demo" target="_blank" rel="noopener" class="btn btn-outline-secondary pill-btn">
 							<i class="ph-calendar-plus me-1"></i> Book a Demo
 						</a>
 					</div>
 				</div>
 				<div class="col-lg-6 order-lg-1">
-					<img th:src="@{/assets/images/sales.jpg}" alt="Supplier closing a deal with a client" class="feature-photo">
+					<img th:src="@{/assets/images/sales.jpg}" alt="Supplier closing a deal with a client" class="feature-photo" width="1400" height="933" loading="lazy">
 				</div>
 			</div>
 		</div>
@@ -504,7 +504,8 @@
 				</div>
 				<div class="col-6 col-md-2">
 					<h6>Suppliers</h6>
-					<a th:href="@{/vendor/}" class="d-block mb-2">Get Started</a>
+					<a th:href="@{/partner/}" class="d-block mb-2">Become a Partner</a>
+					<a th:href="@{/vendor/}" class="d-block mb-2">Supplier Login</a>
 					<a href="#for-vendors" class="d-block mb-2">Why EventsRUs</a>
 				</div>
 				<div class="col-6 col-md-2">

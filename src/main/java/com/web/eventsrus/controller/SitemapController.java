@@ -25,6 +25,7 @@ public class SitemapController {
 
     private static final Logger log = LoggerFactory.getLogger(SitemapController.class);
     static final String SITE = "https://eventsrus.app";
+    static final String PAGES_UPDATED = "2026-12-02";
     private static final Duration TTL = Duration.ofHours(1);
 
     private final BackendClient backendClient;
@@ -60,7 +61,12 @@ public class SitemapController {
         String today = LocalDate.now(ZoneOffset.UTC).toString();
         StringBuilder xml = new StringBuilder("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n")
                 .append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
-        url(xml, SITE + "/", today, "1.0");
+        // Fixed dates (not today): a lastmod that changes on every request tells Google the page changes daily.
+        // Bump a date here when that page's content really changes.
+        url(xml, SITE + "/", PAGES_UPDATED, "1.0");
+        url(xml, SITE + "/partner/", PAGES_UPDATED, "0.9");
+        url(xml, SITE + "/partner/opportunity", PAGES_UPDATED, "0.7");
+        url(xml, SITE + "/partner/join", PAGES_UPDATED, "0.8");
         url(xml, SITE + "/terms", "2026-10-27", "0.3");
         url(xml, SITE + "/privacy", "2026-10-27", "0.3");
         url(xml, SITE + "/delete-account", "2026-10-27", "0.2");

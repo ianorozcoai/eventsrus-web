@@ -11,7 +11,7 @@ import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-/** The 3 funnel pages must load, and ?ref= / ?promo= must survive them on the way to /vendor/. */
+/** The 3 funnel pages must load; ?ref= survives them, but a ?promo= channel tag must never reach the onboarding form. */
 class PartnerFunnelControllerTest {
 
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new PartnerFunnelController())
@@ -26,13 +26,22 @@ class PartnerFunnelControllerTest {
     }
 
     @Test
-    void refAndPromoAreRememberedFromAnyPage() throws Exception {
+    void refIsRememberedFromAnyPage() throws Exception {
         MockHttpSession session = new MockHttpSession();
 
-        mvc.perform(get("/partner/").param("ref", "ABC123").param("promo", "FREE3BOOKINGS").session(session));
+        mvc.perform(get("/partner/").param("ref", "ABC123").session(session));
         mvc.perform(get("/partner/join").session(session));
 
         assertThat(WebSession.referralCode(session)).isEqualTo("ABC123");
-        assertThat(WebSession.promoCode(session)).isEqualTo("FREE3BOOKINGS");
+    }
+
+    @Test
+    void aPromoChannelTagIsNotKeptSoRegistrationIsNotBlocked() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+
+        mvc.perform(get("/partner/").param("promo", "YT-LINK").param("src", "yt").session(session))
+                .andExpect(status().isOk());
+
+        assertThat(WebSession.promoCode(session)).isNull();
     }
 }

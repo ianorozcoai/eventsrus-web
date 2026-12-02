@@ -59,7 +59,9 @@ class StorefrontSeoTest {
                 new SitemapEntry(" ", null)));
 
         assertThat(xml).contains("<loc>https://eventsrus.app/</loc>", "<loc>https://eventsrus.app/terms</loc>",
-                "<loc>https://eventsrus.app/vendor/storefront/sweet-moments</loc>", "<lastmod>2026-10-20</lastmod>");
-        assertThat(xml.split("<url>").length - 1).isEqualTo(5);
+                "<loc>https://eventsrus.app/vendor/storefront/sweet-moments</loc>", "<lastmod>2026-10-20</lastmod>",
+                "<loc>https://eventsrus.app/partner/</loc>", "<loc>https://eventsrus.app/partner/opportunity</loc>",
+                "<loc>https://eventsrus.app/partner/join</loc>");
+        assertThat(xml.split("<url>").length - 1).isEqualTo(8);
     }
 }

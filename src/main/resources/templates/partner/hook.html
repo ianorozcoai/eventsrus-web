@@ -29,10 +29,6 @@
 		.go .btn-xl { width: 100%; }
 		.go p { margin-top: .8rem; text-align: center; font-size: .92rem; }
 		.vid-link { display: block; margin: 1.6rem auto 0; background: none; border: 0; font-weight: 700; text-decoration: underline; cursor: pointer; font-size: .95rem; }
-		.about { margin-top: 2.4rem; padding-top: 1.6rem; border-top: 1px solid rgba(255,255,255,.16); }
-		.about h2 { font-size: 1.35rem; font-weight: 800; margin-bottom: .6rem; }
-		.about p { font-size: .98rem; line-height: 1.6; color: var(--muted); margin-top: .6rem; }
-		.about a { color: var(--gold); }
 		.vid-wrap { margin-top: 1rem; display: none; }
 		.vid-wrap.on { display: block; }
 		@media (min-width: 700px) { .go .btn-xl { width: auto; } }
@@ -71,13 +67,6 @@
 			<a th:href="@{/partner/opportunity}" class="btn-pill btn-hot btn-xl">Ipakita kung paano <i class="ph-arrow-right"></i></a>
 			<p>1 minuto lang &middot; Libre mag-join</p>
 		</div>
-
-		<section class="about">
-			<h2>Para saan ang EventsRUs?</h2>
-			<p>Ang EventsRUs ay platform sa Pilipinas na nag-uugnay sa event planners at event suppliers: photographers, videographers, caterers, hosts at emcees, venues, florists, stylists, lights at sounds, photobooths, cake makers at iba pa. Para sa debuts, kasal, birthdays at corporate events.</p>
-			<p>Gumawa ng libreng storefront, ilagay ang packages at presyo mo, tumanggap ng inquiries at quote requests, at mabayaran nang direkta via GCash, Maya, PayPal o bank transfer. <b>Libre ang EventsRUs para sa planners, at libre para sa suppliers hanggang makuha ang first 3 bookings.</b></p>
-			<p><a th:href="@{/partner/opportunity}">Paano ito gumagana</a> &middot; <a th:href="@{/partner/join}">Mag-register bilang Partner</a> &middot; <a th:href="@{/}">Tungkol sa EventsRUs</a></p>
-		</section>
 
 		<button type="button" class="vid-link" id="vidLink">O panoorin ang 30-second story</button>
 		<div class="vid-wrap" id="vidWrap">

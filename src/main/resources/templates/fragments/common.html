@@ -1459,6 +1459,11 @@
 		<script th:src="@{/assets/js/sweetalert2/sweetalert2.all.min.js}"></script>
 		<script>
 			window.showAlert = function (message, variant) {
+				// A dropped connection surfaces as the browser's own wording ("Failed to fetch", "Load failed"...) - say it plainly instead.
+				if (/failed to fetch|networkerror|load failed|network request failed/i.test(String(message))) {
+					message = 'Could not reach the server. Check your connection and try again.';
+					variant = 'error';
+				}
 				Swal.fire({
 					icon: variant === 'error' ? 'error' : variant === 'warning' ? 'warning' : 'success',
 					title: message,
@@ -1467,12 +1472,7 @@
 			};
 			// Safety net: any stray alert() still gets the styled popup instead of the browser's raw box ("eventsrus.app says").
 			window.alert = function (message) {
-				var text = String(message);
-				Swal.fire({
-					icon: /could not|failed|error|went wrong/i.test(text) ? 'error' : 'info',
-					title: text,
-					confirmButtonColor: '#ff6b35'
-				});
+				window.showAlert(String(message), /could not|failed|error|went wrong/i.test(String(message)) ? 'error' : 'warning');
 			};
 		</script>
 	</th:block>

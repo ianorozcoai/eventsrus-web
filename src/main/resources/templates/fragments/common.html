@@ -1453,19 +1453,19 @@
 	     th:replace="~{fragments/common :: sweetAlertScript}", then call
 	     window.showAlert('Message here') from that page's own script (e.g.
 	     right after a flash-driven th:if block, so it only fires once on
-	     the page load that actually carries the flash). Pass 'error' as a
-	     second argument for an error-styled alert. */-->
+	     the page load that actually carries the flash). Pass 'error' (red X) or
+	     'warning' (yellow !) as a second argument for those styles. */-->
 	<th:block th:fragment="sweetAlertScript">
 		<script th:src="@{/assets/js/sweetalert2/sweetalert2.all.min.js}"></script>
 		<script>
 			window.showAlert = function (message, variant) {
 				Swal.fire({
-					icon: variant === 'error' ? 'error' : 'success',
+					icon: variant === 'error' ? 'error' : variant === 'warning' ? 'warning' : 'success',
 					title: message,
 					confirmButtonColor: '#ff6b35'
 				});
 			};
-			// Replace the browser's raw alert() box ("eventsrus.app says") with the same styled popup.
+			// Safety net: any stray alert() still gets the styled popup instead of the browser's raw box ("eventsrus.app says").
 			window.alert = function (message) {
 				var text = String(message);
 				Swal.fire({

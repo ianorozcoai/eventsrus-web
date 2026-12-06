@@ -929,7 +929,7 @@
 				var labelInput = form.querySelector('[name="label"]');
 				var fileInput = form.querySelector('[name="file"]');
 				if (!fileInput.files || !fileInput.files[0]) {
-					alert('Please choose a document file.');
+					window.showAlert('Please choose a document file.', 'warning');
 					return;
 				}
 				var entry = {
@@ -957,11 +957,11 @@
 				var labelInput = form.querySelector('[name="label"]');
 				var fileInput = form.querySelector('[name="qrImage"]');
 				if (!labelInput.value) {
-					alert('Please enter a label.');
+					window.showAlert('Please enter a label.', 'warning');
 					return;
 				}
 				if (!fileInput.files || !fileInput.files[0]) {
-					alert('Please choose a QR code image.');
+					window.showAlert('Please choose a QR code image.', 'warning');
 					return;
 				}
 				var entry = { label: labelInput.value, file: fileInput.files[0] };
@@ -1084,7 +1084,7 @@
 					})
 					.catch(function (err) {
 						window.hidePageSpinner();
-						alert(err.message || 'Could not save your changes. Please try again.');
+						window.showAlert(err.message || 'Could not save your changes. Please try again.', 'error');
 					});
 			}
 		})();
@@ -1119,7 +1119,7 @@
 							.catch(function (err) {
 								delete btn.dataset.armed;
 								window.hidePageSpinner();
-								alert(err.message || 'Could not reach the server. Please try again.');
+								window.showAlert(err.message || 'Could not reach the server. Please try again.', 'error');
 							});
 					});
 				});
@@ -1158,7 +1158,7 @@
 						})
 						.catch(function (err) {
 							window.hidePageSpinner();
-							alert(err.message || 'Could not reach the server. Please try again.');
+							window.showAlert(err.message || 'Could not reach the server. Please try again.', 'error');
 						});
 				});
 			}

@@ -986,7 +986,7 @@
 				var eventDate = document.getElementById('guidedEventDate').value;
 				var location = document.getElementById('guidedEventLocation').value.trim();
 				if (!name || !eventType || !eventDate || !location) {
-					alert('Please fill in the event name, type, date, and location.');
+					window.showAlert('Please fill in the event name, type, date, and location.', 'warning');
 					return;
 				}
 				guidedPendingEvent = { name: name, eventType: eventType, eventDate: eventDate, location: location };
@@ -1073,11 +1073,11 @@
 						if (result.success) {
 							window.location.href = window.location.pathname + '?eventId=' + result.eventId;
 						} else {
-							alert(result.error || 'Could not create your event. Please try again.');
+							window.showAlert(result.error || 'Could not create your event. Please try again.', 'error');
 						}
 					})
 					.catch(function () {
-						alert('Could not reach the server. Please try again.');
+						window.showAlert('Could not reach the server. Please try again.', 'error');
 					});
 			}
 		});

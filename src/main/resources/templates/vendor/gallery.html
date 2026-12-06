@@ -313,7 +313,7 @@
 							.catch(function (err) {
 								delete btn.dataset.armed;
 								window.hidePageSpinner();
-								alert(err.message || 'Could not reach the server. Please try again.');
+								window.showAlert(err.message || 'Could not reach the server. Please try again.', 'error');
 							});
 					});
 				});
@@ -340,7 +340,7 @@
 						})
 						.catch(function (err) {
 							window.hidePageSpinner();
-							alert(err.message || 'Could not reach the server. Please try again.');
+							window.showAlert(err.message || 'Could not reach the server. Please try again.', 'error');
 						});
 				});
 			}
@@ -363,7 +363,7 @@
 							.catch(function (err) {
 								delete btn.dataset.armed;
 								window.hidePageSpinner();
-								alert(err.message || 'Could not reach the server. Please try again.');
+								window.showAlert(err.message || 'Could not reach the server. Please try again.', 'error');
 							});
 					});
 				});
@@ -406,7 +406,7 @@
 					})
 					.catch(function (err) {
 						window.hidePageSpinner();
-						alert(err.message || 'Could not reach the server. Please try again.');
+						window.showAlert(err.message || 'Could not reach the server. Please try again.', 'error');
 					});
 			});
 		});

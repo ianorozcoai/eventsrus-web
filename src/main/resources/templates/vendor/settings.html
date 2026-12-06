@@ -806,38 +806,6 @@
 	</script>
 	<!-- /operating area multiselect -->
 
-	<!-- Warn about a leftover file selection before submitting - Bootstrap
-	     tabs never disable a hidden pane's inputs (see the comment on
-	     #settingsForm above), so a file picked in Logo/ID card/Selfie/
-	     Cancellation policy/Refund terms earlier in this page's lifetime,
-	     on a tab you've since navigated away from, silently rides along on
-	     every later Save Changes click - including one that only meant to
-	     change something unrelated like Event types. Catching that here,
-	     client-side, means you find out which field and how large BEFORE
-	     a round trip to the server, rather than getting back a generic
-	     "file too large" error with no indication one was attached at all. -->
-	<script>
-		document.getElementById('settingsForm').addEventListener('submit', function (e) {
-			var fileFieldLabels = {
-				logo: 'Logo', idCard: 'ID card', selfie: 'Selfie',
-				cancellationPolicyFile: 'Cancellation policy', refundTermsFile: 'Refund terms'
-			};
-			var attached = [];
-			Object.keys(fileFieldLabels).forEach(function (name) {
-				var input = document.querySelector('#settingsForm input[type="file"][name="' + name + '"]');
-				if (input && input.files && input.files.length > 0) {
-					var file = input.files[0];
-					attached.push(fileFieldLabels[name] + ' (' + (file.size / (1024 * 1024)).toFixed(1) + ' MB)');
-				}
-			});
-			if (attached.length > 0
-					&& !window.confirm('You\'re about to upload:\n\n' + attached.join('\n')
-						+ '\n\nIf you didn\'t mean to replace one of these, cancel and clear that field first (it may be left over from earlier on this page). Continue?')) {
-				e.preventDefault();
-			}
-		});
-	</script>
-	<!-- /leftover file selection warning -->
 
 	<!-- Shrink Logo/ID card/Selfie photos in the browser before they're ever
 	     sent - a full-resolution phone photo can be 15-40MB, well past what
@@ -1036,8 +1004,60 @@
 			}
 
 			var mainForm = document.getElementById('settingsForm');
+
+			// Tabs never disable a hidden pane's inputs, so a file picked earlier on
+			// this page rides along on every Save Changes. Tell the user which files
+			// (and how large) are about to be uploaded and let them back out.
+			var fileFieldLabels = {
+				logo: 'Logo', idCard: 'ID card', selfie: 'Selfie',
+				cancellationPolicyFile: 'Cancellation policy', refundTermsFile: 'Refund terms'
+			};
+			function attachedFiles() {
+				var attached = [];
+				Object.keys(fileFieldLabels).forEach(function (name) {
+					var input = mainForm.querySelector('input[type="file"][name="' + name + '"]');
+					if (input && input.files && input.files.length > 0) {
+						attached.push({ label: fileFieldLabels[name], mb: (input.files[0].size / (1024 * 1024)).toFixed(1) });
+					}
+				});
+				return attached;
+			}
+
 			mainForm.addEventListener('submit', function (e) {
 				e.preventDefault();
+				var attached = attachedFiles();
+				if (attached.length === 0) {
+					saveAll();
+					return;
+				}
+				var list = document.createElement('ul');
+				list.className = 'list-unstyled text-start mb-3';
+				attached.forEach(function (f) {
+					var li = document.createElement('li');
+					li.className = 'fw-semibold';
+					li.textContent = f.label + ' (' + f.mb + ' MB)';
+					list.appendChild(li);
+				});
+				var note = document.createElement('div');
+				note.className = 'fs-sm text-muted';
+				note.textContent = "If you didn't mean to replace one of these, go back and clear that field first (it may be left over from earlier on this page).";
+				var box = document.createElement('div');
+				box.appendChild(list);
+				box.appendChild(note);
+				Swal.fire({
+					icon: 'question',
+					title: "You're about to upload",
+					html: box,
+					showCancelButton: true,
+					confirmButtonText: 'Continue',
+					cancelButtonText: 'Go back',
+					confirmButtonColor: '#ff6b35'
+				}).then(function (result) {
+					if (result.isConfirmed) saveAll();
+				});
+			});
+
+			function saveAll() {
 				window.showPageSpinner('Saving…');
 
 				uploadQueue(pendingLegalDocuments, legalDocGrid, legalDocEmpty, function (entry) {
@@ -1066,7 +1086,7 @@
 						window.hidePageSpinner();
 						alert(err.message || 'Could not save your changes. Please try again.');
 					});
-			});
+			}
 		})();
 	</script>
 	<!-- /add document / add payment method -->
@@ -1150,6 +1170,7 @@
 	<div th:replace="~{fragments/common :: imageLightbox}"></div>
 	<div th:replace="~{fragments/common :: confirmActionModal}"></div>
 	<div th:replace="~{fragments/common :: fullPageSpinner}"></div>
+	<div th:replace="~{fragments/common :: sweetAlertScript}"></div>
 
 </body>
 </html>

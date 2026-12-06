@@ -1465,6 +1465,15 @@
 					confirmButtonColor: '#ff6b35'
 				});
 			};
+			// Replace the browser's raw alert() box ("eventsrus.app says") with the same styled popup.
+			window.alert = function (message) {
+				var text = String(message);
+				Swal.fire({
+					icon: /could not|failed|error|went wrong/i.test(text) ? 'error' : 'info',
+					title: text,
+					confirmButtonColor: '#ff6b35'
+				});
+			};
 		</script>
 	</th:block>
 

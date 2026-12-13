@@ -122,6 +122,16 @@
 							<span>Analytics</span>
 						</a>
 					</li>
+					<li class="nav-item nav-item-submenu" th:classappend="${activePage == 'invitation-funnel' or activePage == 'invitation-payments'} ? 'nav-item-open'">
+						<a href="#" class="nav-link">
+							<i class="ph-envelope-simple-open"></i>
+							<span>Invitation management</span>
+						</a>
+						<ul class="nav-group-sub collapse" th:classappend="${activePage == 'invitation-funnel' or activePage == 'invitation-payments'} ? 'show'">
+							<li class="nav-item"><a th:href="@{/admin/invitation-funnel}" class="nav-link" th:classappend="${activePage == 'invitation-funnel'} ? 'active'">Analytics</a></li>
+							<li class="nav-item"><a th:href="@{/admin/invitation-payments}" class="nav-link" th:classappend="${activePage == 'invitation-payments'} ? 'active'">Payments</a></li>
+						</ul>
+					</li>
 					<li class="nav-item">
 						<a th:href="@{/admin/planners}" class="nav-link" th:classappend="${activePage == 'planners'} ? 'active'">
 							<i class="ph-users"></i>

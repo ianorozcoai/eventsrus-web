@@ -48,6 +48,11 @@ public class InvitationProxyController {
         URI uri = URI.create(baseUrl + TARGET + rest + (query == null ? "" : "?" + query));
 
         RestClient.RequestBodySpec spec = backend.method(HttpMethod.valueOf(req.getMethod())).uri(uri);
+        // Cloudflare tells us the visitor's country; pass it on for the admin funnel report.
+        String country = req.getHeader("CF-IPCountry");
+        if (country != null && country.matches("[A-Za-z]{2}")) {
+            spec = spec.header("X-Visitor-Country", country);
+        }
         if (req instanceof MultipartHttpServletRequest multipart) {
             // Spring already consumed the raw stream while parsing the upload, so rebuild the multipart body.
             MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();

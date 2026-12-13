@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="layout-static" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-shell :: head('Invitation payments - EventsRUs Admin')}"></head>
+
+<body>
+
+	<div th:replace="~{fragments/admin-shell :: topnavbar}"></div>
+
+	<div class="page-content">
+
+		<div th:replace="~{fragments/admin-shell :: sidebar('invitation-payments')}"></div>
+
+		<div class="content-wrapper">
+			<div class="content-inner">
+
+				<div class="page-header page-header-light shadow">
+					<div class="page-header-content d-lg-flex">
+						<div class="d-flex">
+							<h4 class="page-title mb-0">Invitation payments (GCash)</h4>
+						</div>
+						<div class="ms-lg-auto mt-2 mt-lg-0">
+							<div class="btn-group">
+								<a th:href="@{/admin/invitation-payments(status='SUBMITTED')}" class="btn btn-light" th:classappend="${tab == 'SUBMITTED'} ? 'active'">To check <span class="badge bg-warning ms-1" th:if="${toCheck != null and toCheck > 0}" th:text="${toCheck}">0</span></a>
+								<a th:href="@{/admin/invitation-payments(status='VERIFIED')}" class="btn btn-light" th:classappend="${tab == 'VERIFIED'} ? 'active'">Verified</a>
+								<a th:href="@{/admin/invitation-payments(status='HELD')}" class="btn btn-light" th:classappend="${tab == 'HELD'} ? 'active'">On hold</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="content">
+
+					<div class="alert alert-success" th:if="${done}" th:text="${done}">Done</div>
+					<div class="alert alert-danger" th:if="${failed}" th:text="${failed}">Failed</div>
+					<div class="alert alert-warning" th:if="${backendUnavailable}">The list could not be loaded. Sign in to the admin again, or try in a minute.</div>
+
+					<div class="alert alert-light border fs-sm">
+						Open the screenshot and compare the amount with the price shown, and the GCash account it was sent to. A buyer's link is already live once they send a screenshot, so <b>Verify</b> confirms you really received the money. <b>Hold</b> hides the public page until you decide.
+					</div>
+
+					<div class="card">
+						<div class="table-responsive">
+							<table class="table table-sm align-middle mb-0">
+								<thead><tr><th>Invitation</th><th>Expected</th><th>Buyer</th><th>Screenshot</th><th>Sent</th><th class="text-end">Decision</th></tr></thead>
+								<tbody>
+									<tr th:each="r : ${rows}">
+										<td>
+											<a th:href="@{'/invitation/' + ${r.slug}}" target="_blank" th:text="${r.title}">Title</a>
+											<div class="text-muted fs-sm" th:text="${#strings.capitalize(#strings.toLowerCase(r.type))}">Birthday</div>
+										</td>
+										<td th:text="'₱' + ${r.expected}">₱99</td>
+										<td>
+											<div class="fw-semibold" th:text="${r.ownerName}">Owner</div>
+											<div class="fs-sm" th:text="${r.ownerPhone}">0917</div>
+											<div class="fs-sm text-muted" th:if="${r.ownerEmail != null}" th:text="${r.ownerEmail}">email</div>
+											<div class="fs-sm text-muted" th:if="${r.accountEmail != null and r.accountEmail != r.ownerEmail}" th:text="'Google: ' + ${r.accountEmail}">google email</div>
+											<div class="fs-sm text-muted" th:if="${r.paymentReference != null}" th:text="'Ref: ' + ${r.paymentReference}">ref</div>
+											<div class="fs-sm mt-1">
+												<a th:if="${r.telHref != null}" th:href="${r.telHref}">Call</a>
+												<a th:if="${r.smsHref != null}" th:href="${r.smsHref}" class="ms-2">Text</a>
+												<a th:if="${r.viberHref != null}" th:href="${r.viberHref}" class="ms-2">Viber</a>
+												<a th:if="${r.mailHref != null}" th:href="${r.mailHref}" class="ms-2">Email</a>
+											</div>										</td>
+										<td>
+											<a th:if="${r.paymentScreenshotUrl != null}" th:href="${r.paymentScreenshotUrl}" target="_blank" rel="noopener" title="Open full size">
+												<img th:src="${r.paymentScreenshotUrl}" alt="Payment screenshot" class="rounded border" style="height:90px;max-width:120px;object-fit:cover">
+											</a>
+											<span th:if="${r.paymentScreenshotUrl == null}" class="text-muted">None</span>
+										</td>
+										<td th:text="${r.when}">now</td>
+										<td class="text-end text-nowrap">
+											<button type="button" class="btn btn-success btn-sm decide" th:unless="${tab == 'VERIFIED'}"
+												data-status="VERIFIED" th:attr="data-id=${r.id},data-title=${r.title},data-expected=${r.expected},data-owner=${r.ownerName},data-phone=${r.ownerPhone},data-img=${r.paymentScreenshotUrl}">Verify</button>
+											<button type="button" class="btn btn-outline-danger btn-sm decide" th:unless="${tab == 'HELD'}"
+												data-status="HELD" th:attr="data-id=${r.id},data-title=${r.title},data-expected=${r.expected},data-owner=${r.ownerName},data-phone=${r.ownerPhone},data-img=${r.paymentScreenshotUrl}">Hold</button>
+											<button type="button" class="btn btn-light btn-sm decide" th:unless="${tab == 'SUBMITTED'}"
+												data-status="SUBMITTED" th:attr="data-id=${r.id},data-title=${r.title},data-expected=${r.expected},data-owner=${r.ownerName},data-phone=${r.ownerPhone},data-img=${r.paymentScreenshotUrl}">Back to "To check"</button>
+										</td>
+									</tr>
+									<tr th:if="${rows.isEmpty()}"><td colspan="6" class="text-muted">Nothing here.</td></tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+
+					<!--/* One shared confirm pop-up; the buttons above fill it in. Nothing changes until the buyer is confirmed here. */-->
+					<form id="decideForm" th:action="@{/admin/invitation-payments/0/status}" method="post">
+						<input type="hidden" name="status" id="decideStatus"><input type="hidden" name="tab" th:value="${tab}">
+					</form>
+					<div class="modal fade" id="decideModal" tabindex="-1" aria-hidden="true">
+						<div class="modal-dialog modal-dialog-centered">
+							<div class="modal-content">
+								<div class="modal-header"><h5 class="modal-title" id="decideTitle">Confirm</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+								<div class="modal-body">
+									<p id="decideText" class="mb-2"></p>
+									<div class="fs-sm text-muted mb-2" id="decideWho"></div>
+									<img id="decideImg" alt="Payment screenshot" class="img-fluid rounded border" style="max-height:320px">
+								</div>
+								<div class="modal-footer">
+									<button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+									<button type="button" class="btn" id="decideGo">Confirm</button>
+								</div>
+							</div>
+						</div>
+					</div>
+					<script th:inline="javascript">
+						(function () {
+							var modal = new bootstrap.Modal(document.getElementById('decideModal'));
+							var form = document.getElementById('decideForm'), go = document.getElementById('decideGo'), base = form.getAttribute('action');
+							var TEXT = {
+								VERIFIED: ['Verify this payment?', 'btn btn-success', 'Yes, I received the money', 'Only verify after you opened the screenshot and checked the amount and the GCash account. The invitation stays live as paid.'],
+								HELD: ['Put this invitation on hold?', 'btn btn-danger', 'Yes, put on hold', 'The public page will stop working for guests until you verify it. Contact the buyer first if you can.'],
+								SUBMITTED: ['Move back to "To check"?', 'btn btn-primary', 'Yes, move back', 'It goes back to the waiting list. The public page works again if it was on hold.']
+							};
+							document.querySelectorAll('button.decide').forEach(function (b) {
+								b.addEventListener('click', function () {
+									var t = TEXT[b.dataset.status], d = b.dataset;
+									document.getElementById('decideTitle').textContent = t[0];
+									document.getElementById('decideText').textContent = t[3] + ' (' + d.title + ', expected \u20B1' + d.expected + ')';
+									document.getElementById('decideWho').textContent = d.owner + ' - ' + d.phone;
+									var img = document.getElementById('decideImg'); img.style.display = d.img ? '' : 'none'; if (d.img) img.src = d.img;
+									go.className = t[1]; go.textContent = t[2];
+									go.onclick = function () { form.action = base.replace('/0/status', '/' + d.id + '/status'); document.getElementById('decideStatus').value = d.status; form.submit(); };
+									modal.show();
+								});
+							});
+						})();
+					</script>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

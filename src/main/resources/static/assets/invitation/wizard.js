@@ -36,6 +36,23 @@
 	var qs = new URLSearchParams(location.search), draftId = qs.get('draft'), signedIn = false;
 	if (qs.get('fresh')) { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } }
 
+	// Anonymous progress ping for the admin funnel report: a random id the browser keeps plus the title, never a phone or email.
+	var visitorId = (function () {
+		try {
+			var v = localStorage.getItem('inv_vid');
+			if (!v) { var a = new Uint8Array(12); crypto.getRandomValues(a); v = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); localStorage.setItem('inv_vid', v); }
+			return v;
+		} catch (e) { return null; }
+	})();
+	function track(extra) {
+		if (!visitorId || editToken) return;
+		var body = Object.assign({ visitorId: visitorId, step: step, type: S.type, title: (S.title || '').trim() || ((S.honoree || '').trim() ? titleOf() : '') }, extra || {});
+		try { fetch('/invitation-api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () { /* tracking must never bother the buyer */ }); } catch (e) { /* ignore */ }
+	}
+	var trackTimer;
+	document.addEventListener('input', function () { clearTimeout(trackTimer); trackTimer = setTimeout(track, 3000); });
+	addEventListener('pagehide', function () { if (!doneScreen) track(); });
+
 	if (!editToken) {
 		try { var d = JSON.parse(localStorage.getItem(KEY)); if (d && d.S) { S = Object.assign(blank(), d.S); step = Math.min(d.step || 0, 2); } } catch (e) { /* start fresh */ }
 	}
@@ -81,6 +98,7 @@
 	}
 	// Step 2 -> 3 needs an account: the answers so far are kept in the browser, then handed to the dashboard after sign-in.
 	function gate() {
+		track({ gate: true });
 		try { localStorage.setItem(KEY, JSON.stringify({ S: S, step: 2 })); } catch (e) { /* private mode */ }
 		var o = h('div', { class: 'overlay', id: 'gate', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gate-h' }, h('div', { class: 'box' },
 			h('h3', { id: 'gate-h' }, 'Save your invitation'),
@@ -449,6 +467,7 @@
 		if (!keepBubble) drawBubble();
 		var hd = $('step-h'); if (hd && !keepBubble) hd.focus({ preventScroll: true });
 		if (!keepBubble) window.scrollTo({ top: 0, behavior: 'auto' });
+		if (!doneScreen) track();
 	}
 
 	function validate(from) {
@@ -545,6 +564,7 @@
 		}).then(function () {
 			closeOverlay();
 			if (signedIn) pushDraft(order.token);
+			track({ slug: order.slug, signedIn: signedIn });
 			try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
 			doneScreen = true; render(false); drawBubble();
 			setTimeout(function () { for (var k = 0; k < 5; k++) setTimeout(function () { burst(innerWidth * (.2 + Math.random() * .6), innerHeight * .35); }, k * 220); }, 250);
@@ -572,6 +592,7 @@
 	} else {
 		fetch('/invitation-drafts/me').then(function (r) { return r.json(); }).catch(function () { return {}; }).then(function (m) {
 			signedIn = !!m.signedIn;
+			if (signedIn) track({ signedIn: true });
 			if (!(draftId && signedIn)) { draftId = null; return; }
 			return fetch('/invitation-drafts/' + encodeURIComponent(draftId)).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
 				S = Object.assign(blank(), JSON.parse(d.state)); step = Math.min(d.step || 0, 3); draftId = d.id;

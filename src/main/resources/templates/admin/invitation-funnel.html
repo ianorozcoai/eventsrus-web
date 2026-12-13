@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="layout-static" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/admin-shell :: head('Invitations - EventsRUs Admin')}"></head>
+
+<body>
+
+	<div th:replace="~{fragments/admin-shell :: topnavbar}"></div>
+
+	<div class="page-content">
+
+		<div th:replace="~{fragments/admin-shell :: sidebar('invitation-funnel')}"></div>
+
+		<div class="content-wrapper">
+			<div class="content-inner">
+
+				<div class="page-header page-header-light shadow">
+					<div class="page-header-content d-lg-flex">
+						<div class="d-flex">
+							<h4 class="page-title mb-0">Invitations: where people stop</h4>
+						</div>
+						<div class="ms-lg-auto mt-2 mt-lg-0">
+							<div class="btn-group">
+								<a th:href="@{/admin/invitation-funnel(days=7)}" class="btn btn-light" th:classappend="${days == 7} ? 'active'">7 days</a>
+								<a th:href="@{/admin/invitation-funnel(days=30)}" class="btn btn-light" th:classappend="${days == 30} ? 'active'">30 days</a>
+								<a th:href="@{/admin/invitation-funnel(days=90)}" class="btn btn-light" th:classappend="${days == 90} ? 'active'">90 days</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="content">
+
+					<div class="alert alert-warning" th:if="${backendUnavailable}">The numbers could not be loaded. Sign in to the admin again, or try in a minute.</div>
+
+					<th:block th:unless="${backendUnavailable}">
+
+						<div class="row mb-3 gy-3">
+							<div class="col-md-3"><div class="card card-body h-100 mb-0"><div class="text-muted fs-sm">Payments to check</div><div class="fs-3 fw-semibold" th:text="${r.awaitingCheck}">0</div></div></div>
+							<div class="col-md-3"><div class="card card-body h-100 mb-0"><div class="text-muted fs-sm">Payments verified</div><div class="fs-3 fw-semibold" th:text="${r.verified}">0</div></div></div>
+							<div class="col-md-3"><div class="card card-body h-100 mb-0"><div class="text-muted fs-sm">Signed in, got to the payment page, did not pay</div><div class="fs-3 fw-semibold" th:text="${r.draftsAtPublishStep}">0</div></div></div>
+							<div class="col-md-3"><div class="card card-body h-100 mb-0"><div class="text-muted fs-sm">Visitors from outside the Philippines</div><div class="fs-3 fw-semibold" th:text="${r.abroadVisitors}">0</div></div></div>
+						</div>
+
+						<div class="card">
+							<div class="card-header"><h6 class="mb-0">The steps, in order (last <span th:text="${days}">30</span> days)</h6></div>
+							<div class="table-responsive">
+								<table class="table table-sm mb-0">
+									<thead><tr><th>Step</th><th class="text-end">People</th><th class="text-end">% of everyone</th><th class="text-end">Stopped here</th></tr></thead>
+									<tbody>
+										<tr th:each="s : ${steps}">
+											<td th:text="${s.label}">Step</td>
+											<td class="text-end fw-semibold" th:text="${s.count}">0</td>
+											<td class="text-end" th:text="${s.pctOfAll} + '%'">0%</td>
+											<td class="text-end" th:text="${s.lost}">0</td>
+										</tr>
+									</tbody>
+								</table>
+							</div>
+							<div class="card-footer text-muted fs-sm">Counts are browsers. One person on two phones counts twice. Only browsers that ran the maker after this was switched on are included. Times are Manila time.</div>
+						</div>
+
+						<div class="card">
+							<div class="card-header"><h6 class="mb-0">By country (where the visitor was when they opened the maker)</h6></div>
+							<div class="table-responsive">
+								<table class="table table-sm mb-0">
+									<thead><tr><th>Country</th><th class="text-end">Visitors</th><th class="text-end">Typed something</th><th class="text-end">Saw sign-in</th><th class="text-end">Signed in</th><th class="text-end">Sent payment</th><th class="text-end">Paid (verified)</th><th class="text-end">Signed in %</th><th class="text-end">Paid %</th></tr></thead>
+									<tbody>
+										<tr th:each="c : ${countryRows}">
+											<td th:text="${c.name} + (${c.country} != null ? ' (' + ${c.country} + ')' : '')">Philippines (PH)</td>
+											<td class="text-end fw-semibold" th:text="${c.visitors}">0</td>
+											<td class="text-end" th:text="${c.started}">0</td>
+											<td class="text-end" th:text="${c.reachedSignIn}">0</td>
+											<td class="text-end" th:text="${c.signedIn}">0</td>
+											<td class="text-end" th:text="${c.published}">0</td>
+											<td class="text-end" th:text="${c.paid}">0</td>
+											<td class="text-end" th:text="${c.pctSigned} + '%'">0%</td>
+											<td class="text-end" th:text="${c.pctPaid} + '%'">0%</td>
+										</tr>
+										<tr th:if="${countryRows.isEmpty()}"><td colspan="9" class="text-muted">No visits yet.</td></tr>
+									</tbody>
+								</table>
+							</div>
+							<div class="card-footer text-muted fs-sm">Percentages are of all visitors from that country. Small countries (a few visitors) can swing a lot, so wait for more numbers before moving ad money. "Unknown" is anyone we could not place.</div>
+						</div>
+
+						<div class="card">
+							<div class="card-header"><h6 class="mb-0">Left before signing in with Google (we have only the title)</h6></div>
+							<div class="table-responsive">
+								<table class="table table-sm mb-0">
+									<thead><tr><th>Title</th><th>Type</th><th>Got as far as</th><th>Saw sign-in?</th><th>Country</th><th>Last seen</th></tr></thead>
+									<tbody>
+										<tr th:each="v : ${leftRows}">
+											<td th:text="${v.title}">Title</td>
+											<td th:text="${#strings.capitalize(#strings.toLowerCase(v.type))}">Birthday</td>
+											<td th:text="${v.reachedStep}">Details</td>
+											<td th:text="${v.sawSignIn} ? 'Yes' : 'No'">No</td>
+											<td th:text="${v.country}">PH</td>
+											<td th:text="${v.when}">now</td>
+										</tr>
+										<tr th:if="${leftRows.isEmpty()}"><td colspan="6" class="text-muted">Nobody yet.</td></tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+						<div class="card">
+							<div class="card-header"><h6 class="mb-0">Signed in with Google but did not publish (can be followed up)</h6></div>
+							<div class="table-responsive">
+								<table class="table table-sm mb-0">
+									<thead><tr><th>Title</th><th>Type</th><th>Got as far as</th><th>Name</th><th>Email</th><th>Last seen</th></tr></thead>
+									<tbody>
+										<tr th:each="d : ${draftRows}">
+											<td th:text="${d.title}">Title</td>
+											<td th:text="${#strings.capitalize(#strings.toLowerCase(d.type))}">Birthday</td>
+											<td th:text="${d.reachedStep}">Extras</td>
+											<td th:text="${d.name}">Name</td>
+											<td th:text="${d.email}">email</td>
+											<td th:text="${d.when}">now</td>
+										</tr>
+										<tr th:if="${draftRows.isEmpty()}"><td colspan="6" class="text-muted">Nobody yet.</td></tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+						<div class="card">
+							<div class="card-header"><h6 class="mb-0">Published invitations and their payment</h6></div>
+							<div class="table-responsive">
+								<table class="table table-sm mb-0">
+									<thead><tr><th>Title</th><th>Type</th><th>Owner</th><th>Phone</th><th>Country</th><th>Payment</th><th>Sent</th></tr></thead>
+									<tbody>
+										<tr th:each="i : ${invRows}">
+											<td><a th:href="@{'/invitation/' + ${i.slug}}" target="_blank" th:text="${i.title}">Title</a></td>
+											<td th:text="${#strings.capitalize(#strings.toLowerCase(i.type))}">Birthday</td>
+											<td th:text="${i.ownerName}">Owner</td>
+											<td th:text="${i.ownerPhone}">0917</td>
+											<td th:text="${i.country}">PH</td>
+											<td th:text="${#strings.capitalize(#strings.toLowerCase(i.status))}">Submitted</td>
+											<td th:text="${i.when}">now</td>
+										</tr>
+										<tr th:if="${invRows.isEmpty()}"><td colspan="7" class="text-muted">None yet.</td></tr>
+									</tbody>
+								</table>
+							</div>
+						</div>
+
+					</th:block>
+
+				</div>
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

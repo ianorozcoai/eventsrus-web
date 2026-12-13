@@ -1103,6 +1103,28 @@ public class BackendClient {
         return get("/api/v1/admin/analytics?days=" + days, adminJwt, BackendAdminAnalytics.class);
     }
 
+    /** Invitation payments waiting for (or already given) an admin decision, as raw JSON maps. */
+    public List<Map<String, Object>> listInvitationPayments(String adminJwt, String status) {
+        return get("/api/v1/admin/invitations/payments?status=" + status, adminJwt,
+                new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+    }
+
+    public void setInvitationPaymentStatus(String adminJwt, Long id, String status) {
+        backendRestClient.patch()
+                .uri("/api/v1/admin/invitations/" + id + "/payment-status")
+                .header("Authorization", "Bearer " + adminJwt)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("status", status))
+                .retrieve()
+                .onStatus(HttpStatusCode::isError, this::raise)
+                .toBodilessEntity();
+    }
+
+    /** Invitation funnel report (raw JSON map: the page only displays it). */
+    public Map<String, Object> getInvitationFunnel(String adminJwt, int days) {
+        return get("/api/v1/admin/invitations/funnel?days=" + days, adminJwt, Map.class);
+    }
+
     public BackendAdminDashboardStats getAdminDashboardStats(String adminJwt) {
         return get("/api/v1/admin/dashboard", adminJwt, BackendAdminDashboardStats.class);
     }

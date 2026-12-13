@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="only light">
+	<meta name="robots" content="noindex">
+	<title>Manage your invitation | EventsRUs</title>
+	<link rel="icon" type="image/svg+xml" href="/assets/images/icon.svg">
+	<link rel="stylesheet" href="/assets/fonts/inter/inter.css">
+	<link rel="stylesheet" href="/assets/invitation/invitation.css?v=3">
+</head>
+<body>
+	<header class="bar"><div class="wrap">
+		<a href="/invitation"><img src="/assets/images/logo-navbar.svg" alt="EventsRUs"></a>
+		<a href="/invitation">About invitations</a>
+	</div></header>
+
+	<main class="wrap" id="root">
+		<p class="page-sub" style="padding:3rem 0">Loading your invitation...</p>
+	</main>
+
+	<script src="/assets/invitation/invitation-art.js?v=3"></script>
+	<script src="/assets/invitation/invitation.js?v=3"></script>
+	<script>
+		var h = Inv.h;
+		var token = decodeURIComponent(location.pathname.split('/').pop());
+		var PRICE = { BIRTHDAY: 99, DEBUT: 499, WEDDING: 499, BAPTISM: 99 };
+		var root = document.getElementById('root');
+		var flash = null; // one message shown after an action
+
+		function load() {
+			return Inv.api('/manage/' + encodeURIComponent(token)).then(draw).catch(function (e) {
+				root.replaceChildren(h('div', { class: 'center-msg' }, h('h1', {}, "We can't find this invitation"),
+					h('p', {}, e.status === 404 ? 'Check that you opened the full manage link we gave you.' : e.message)));
+			});
+		}
+		function act(promise, okText) {
+			promise.then(function (data) { flash = { ok: true, text: okText }; draw(data); })
+				.catch(function (e) { flash = { ok: false, text: e.message }; draw(lastData); });
+		}
+		var lastData = null;
+
+		function msgBox() {
+			if (!flash) return null;
+			var m = h('div', { class: flash.ok ? 'ok' : 'error', role: 'status' }, flash.text);
+			flash = null;
+			return m;
+		}
+		function fileInput(accept, multiple) { return h('input', { type: 'file', accept: accept || 'image/*', multiple: multiple || null }); }
+
+		function draw(o) {
+			lastData = o;
+			var inv = o.invitation, status = o.paymentStatus, wedding = inv.type === 'WEDDING';
+			var shareUrl = location.origin + '/invitation/' + inv.slug;
+			var kids = [h('h1', { class: 'page-title' }, inv.title || 'Your invitation')];
+
+			var m = msgBox();
+			if (m) kids.push(m);
+
+			// status banner
+			var banner = {
+				UNPAID: ['unpaid', 'Preview only', 'Nobody can open your link yet. Pay below and it goes live right away.'],
+				SUBMITTED: ['live', 'Your invitation is live', 'We are checking your payment. This usually takes less than a day.'],
+				VERIFIED: ['live', 'Your invitation is live', 'Payment confirmed. Thank you!'],
+				HELD: ['held', 'Your link is paused', 'We could not confirm your payment. Send us your GCash receipt at support@eventsrus.app or send the payment details below again.']
+			}[status];
+			kids.push(h('div', { class: 'banner ' + banner[0] }, banner[1], h('small', {}, banner[2])));
+
+			// keep-this-link box
+			var manageUrl = location.href.split('?')[0];
+			kids.push(panel('Save this page', 'This private link is the only way to edit your invitation. Keep it somewhere safe and do not share it.',
+				copyRow(manageUrl)));
+
+			if (status !== 'UNPAID') {
+				kids.push(panel('Share with your guests', 'Send this link by Messenger, Viber or text.', copyRow(shareUrl),
+					h('p', { style: 'margin-top:.8rem' }, h('a', { class: 'btn btn-line btn-small', href: shareUrl, target: '_blank', rel: 'noopener' }, 'Open the guest page'))));
+			}
+
+			// preview
+			kids.push(panel('Your preview', status === 'UNPAID' ? 'This is exactly what your guests will see.' : 'What guests see right now.',
+				h('div', { class: 'preview-frame' }, Inv.render(inv, { interactive: false })),
+				h('p', { style: 'margin-top:1rem;text-align:center' }, h('a', { class: 'btn btn-line btn-small', href: '/invitation/new?edit=' + encodeURIComponent(token) }, 'Edit details'))));
+
+			// photos
+			kids.push(photosPanel(inv));
+
+			if (wedding) {
+				kids.push(giftsPanel(o));
+				kids.push(qrsPanel(inv));
+			}
+
+			kids.push(rsvpPanel(o));
+
+			if (status === 'UNPAID' || status === 'HELD') kids.push(payPanel(inv));
+
+			root.replaceChildren.apply(root, kids.concat([h('div', { style: 'height:3rem' })]));
+			if (m) window.scrollTo({ top: 0 });
+		}
+
+		function panel(title, hint) {
+			var kids = Array.prototype.slice.call(arguments, 2);
+			return h('section', { class: 'panel' }, h('h2', {}, title), hint ? h('p', { class: 'hint' }, hint) : null, kids);
+		}
+		function copyRow(url) {
+			var input = h('input', { type: 'text', readonly: true, value: url, 'aria-label': 'Link' });
+			var btn = h('button', { type: 'button', class: 'btn btn-main btn-small', onclick: function () {
+				input.select();
+				(navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { btn.textContent = 'Copied'; }, function () { document.execCommand('copy'); btn.textContent = 'Copied'; });
+			} }, 'Copy');
+			return h('div', { class: 'linkbox' }, input, btn);
+		}
+
+		function photosPanel(inv) {
+			var cover = fileInput(), more = fileInput('image/*', true);
+			function upload(files, isCover) {
+				if (!files.length) return;
+				var chain = Promise.resolve(null);
+				Array.prototype.forEach.call(files, function (f) {
+					chain = chain.then(function () { var fd = new FormData(); fd.append('file', f); fd.append('cover', isCover ? 'true' : 'false'); return Inv.postForm('/manage/' + encodeURIComponent(token) + '/photos', fd); });
+				});
+				act(chain, 'Photo added.');
+			}
+			cover.addEventListener('change', function () { upload(cover.files, true); });
+			more.addEventListener('change', function () { upload(more.files, false); });
+			function thumb(url, label) {
+				return h('div', { class: 'thumb' }, h('img', { src: url, alt: label }),
+					h('button', { type: 'button', 'aria-label': 'Remove photo', onclick: function () {
+						act(Inv.api('/manage/' + encodeURIComponent(token) + '/photos?url=' + encodeURIComponent(url), { method: 'DELETE' }), 'Photo removed.');
+					} }, '×'), h('span', {}, label));
+			}
+			var thumbs = [];
+			if (inv.coverPhotoUrl) thumbs.push(thumb(inv.coverPhotoUrl, 'Cover'));
+			(inv.photoUrls || []).forEach(function (u) { thumbs.push(thumb(u, 'Photo')); });
+			return panel('Photos', 'A cover photo goes at the top. Add up to 6 more for the gallery.',
+				h('label', { class: 'f' }, 'Cover photo'), cover,
+				h('label', { class: 'f' }, 'Gallery photos'), more,
+				h('div', { class: 'thumbs' }, thumbs));
+		}
+
+		function giftsPanel(o) {
+			var name = h('input', { type: 'text', maxlength: 160, placeholder: 'Air fryer', 'aria-label': 'Gift' });
+			var note = h('input', { type: 'text', maxlength: 300, placeholder: 'Any brand, white or black (optional)', 'aria-label': 'Note' });
+			var link = h('input', { type: 'url', maxlength: 500, placeholder: 'Link to the item (optional)', 'aria-label': 'Link' });
+			var list = h('ul', { class: 'list' }, o.gifts.map(function (g) {
+				return h('li', {}, h('div', {}, h('b', {}, g.name), g.note ? h('div', { class: 'who' }, g.note) : null,
+					g.taken ? h('div', { class: 'who' }, 'Picked by ' + (g.takenBy || 'a guest') + ' (only you can see this)') : h('div', { class: 'who' }, 'Not picked yet')),
+					h('button', { type: 'button', class: 'btn btn-danger btn-small', onclick: function () {
+						act(Inv.api('/manage/' + encodeURIComponent(token) + '/gifts/' + g.id, { method: 'DELETE' }), 'Gift removed.');
+					} }, 'Remove'));
+			}));
+			return panel('Gift registry', 'List the gifts you would like. Guests who say yes can pick one. Picked gifts turn gray for other guests, and only you see who picked them.',
+				h('label', { class: 'f' }, 'Gift'), name, h('label', { class: 'f' }, 'Note'), note, h('label', { class: 'f' }, 'Link'), link,
+				h('p', { style: 'margin-top:.8rem' }, h('button', { type: 'button', class: 'btn btn-main btn-small', onclick: function () {
+					if (!name.value.trim()) { flash = { ok: false, text: 'Type the gift name first.' }; draw(lastData); return; }
+					act(Inv.postJson('/manage/' + encodeURIComponent(token) + '/gifts', { name: name.value.trim(), note: note.value.trim() || null, linkUrl: link.value.trim() || null }), 'Gift added.');
+				} }, 'Add gift')), list);
+		}
+
+		function qrsPanel(inv) {
+			var label = h('input', { type: 'text', maxlength: 80, placeholder: 'GCash, Maya, BPI...', 'aria-label': 'Name' });
+			var file = fileInput();
+			var thumbs = (inv.giftQrs || []).map(function (q) {
+				return h('div', { class: 'thumb' }, h('img', { src: q.imageUrl, alt: q.label + ' QR' }),
+					h('button', { type: 'button', 'aria-label': 'Remove ' + q.label, onclick: function () {
+						act(Inv.api('/manage/' + encodeURIComponent(token) + '/qrs/' + q.id, { method: 'DELETE' }), 'QR code removed.');
+					} }, '×'), h('span', {}, q.label));
+			});
+			return panel('Money gift QR codes', 'Add one or more QR codes (GCash, Maya, or your bank) so guests can send a gift.',
+				h('label', { class: 'f' }, 'Name of the account'), label, h('label', { class: 'f' }, 'QR image'), file,
+				h('p', { style: 'margin-top:.8rem' }, h('button', { type: 'button', class: 'btn btn-main btn-small', onclick: function () {
+					if (!label.value.trim() || !file.files.length) { flash = { ok: false, text: 'Add a name and choose the QR image.' }; draw(lastData); return; }
+					var fd = new FormData(); fd.append('label', label.value.trim()); fd.append('image', file.files[0]);
+					act(Inv.postForm('/manage/' + encodeURIComponent(token) + '/qrs', fd), 'QR code added.');
+				} }, 'Add QR code')), h('div', { class: 'thumbs' }, thumbs));
+		}
+
+		function rsvpPanel(o) {
+			var yes = o.rsvps.filter(function (r) { return r.attending; }).length;
+			var stats = h('div', {}, h('span', { class: 'stat' }, o.attendingCount + ' guests coming'),
+				h('span', { class: 'stat' }, yes + ' yes, ' + (o.rsvps.length - yes) + ' no'),
+				o.expectedGuests ? h('span', { class: 'stat' }, 'Expecting ' + o.expectedGuests) : null);
+			var list = o.rsvps.length ? h('ul', { class: 'list' }, o.rsvps.map(function (r) {
+				return h('li', {}, h('div', {}, h('b', {}, r.guestName), h('div', { class: 'who' }, (r.attending ? 'Yes, ' + r.partySize + ' coming' : 'Cannot make it') + (r.message ? ' — ' + r.message : ''))));
+			})) : h('p', { class: 'hint', style: 'margin-top:1rem' }, 'No answers yet. They show up here as guests reply.');
+			return panel('Guest answers', 'Only you can see this list.', stats, list);
+		}
+
+		function payPanel(inv) {
+			var price = PRICE[inv.type];
+			var ref = h('input', { type: 'text', maxlength: 40, placeholder: 'Reference number on your GCash receipt', 'aria-label': 'Reference number' });
+			var shot = fileInput();
+			var btn = h('button', { type: 'button', class: 'btn btn-main', onclick: function () {
+				if (ref.value.replace(/\s/g, '').length < 6 || !shot.files.length) { flash = { ok: false, text: 'Add the reference number and your payment screenshot.' }; draw(lastData); return; }
+				btn.disabled = true;
+				var fd = new FormData(); fd.append('reference', ref.value); fd.append('screenshot', shot.files[0]);
+				act(Inv.postForm('/manage/' + encodeURIComponent(token) + '/payment', fd), 'Thank you! Your invitation is live. We will confirm your payment shortly.');
+			} }, 'Publish my invitation');
+			return panel('Pay and publish', 'Happy with your preview? Pay ₱' + price + ' by GCash. Your link goes live as soon as you send the screenshot.',
+				h('div', { class: 'pay-grid' },
+					h('img', { src: '/assets/images/gcash.jpg', alt: 'GCash QR code to pay EventsRUs' }),
+					h('div', {}, h('ol', { style: 'margin:0;padding-left:1.2rem' },
+						h('li', {}, 'Open GCash and scan the QR code.'),
+						h('li', {}, 'Send ₱' + price + '.'),
+						h('li', {}, 'Type the reference number from your receipt and upload the screenshot.')),
+						h('label', { class: 'f' }, 'Reference number'), ref,
+						h('label', { class: 'f' }, 'Payment screenshot'), shot,
+						h('p', { style: 'margin-top:1rem' }, btn))));
+		}
+
+		load();
+	</script>
+</body>
+</html>

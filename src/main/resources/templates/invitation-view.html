@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="only light">
+	<meta name="robots" content="noindex, nofollow">
+	<title>You're invited | EventsRUs</title>
+	<link rel="icon" type="image/svg+xml" href="/assets/images/icon.svg">
+	<link rel="stylesheet" href="/assets/fonts/inter/inter.css">
+	<link rel="stylesheet" href="/assets/invitation/invitation.css?v=3">
+</head>
+<body>
+	<div class="inv-wrap" id="root">
+		<div class="center-msg"><p>Opening your invitation...</p></div>
+	</div>
+
+	<script src="/assets/invitation/invitation-art.js?v=3"></script>
+	<script src="/assets/invitation/invitation.js?v=3"></script>
+	<script>
+		var h = Inv.h;
+		var slug = decodeURIComponent(location.pathname.split('/').pop());
+		var root = document.getElementById('root');
+
+		function foot() {
+			return h('div', { class: 'inv-foot' }, 'Made with ', h('a', { href: '/invitation' }, 'EventsRUs invitations'));
+		}
+		function load() {
+			Inv.api('/' + encodeURIComponent(slug)).then(function (inv) {
+				if (inv.held) {
+					root.replaceChildren(h('div', { class: 'center-msg' }, h('h1', {}, 'This invitation is on hold'),
+						h('p', {}, 'The host needs to confirm a detail first. Please contact them directly.')), foot());
+					return;
+				}
+				document.title = inv.title + ' | You are invited';
+				var card = Inv.render(inv, { interactive: true, slug: slug, onRsvp: load });
+				root.style.background = card.style.getPropertyValue('--bg');
+				root.replaceChildren(card, foot());
+			}).catch(function (e) {
+				root.replaceChildren(h('div', { class: 'center-msg' }, h('h1', {}, 'We cannot find this invitation'),
+					h('p', {}, e.status === 404 ? 'The link may be incomplete or the host has not published it yet.' : e.message)), foot());
+			});
+		}
+		load();
+	</script>
+</body>
+</html>

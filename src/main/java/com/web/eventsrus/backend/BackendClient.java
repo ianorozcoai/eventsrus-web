@@ -1298,6 +1298,29 @@ public class BackendClient {
                 .toBodilessEntity();
     }
 
+    // --- Invitation drafts ("My invitations" dashboard) ---
+
+    public List<Map<String, Object>> listInvitationDrafts(String jwt) {
+        return get("/api/v1/invitation-drafts", jwt, new ParameterizedTypeReference<List<Map<String, Object>>>() {});
+    }
+
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> getInvitationDraft(String jwt, Long id) {
+        return get("/api/v1/invitation-drafts/" + id, jwt, Map.class);
+    }
+
+    /** id null creates a new draft, otherwise updates that one. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> saveInvitationDraft(String jwt, Long id, Map<String, Object> body) {
+        return id == null
+                ? postJson("/api/v1/invitation-drafts", jwt, body, Map.class)
+                : putJson("/api/v1/invitation-drafts/" + id, jwt, body, Map.class);
+    }
+
+    public void deleteInvitationDraft(String jwt, Long id) {
+        delete("/api/v1/invitation-drafts/" + id, jwt);
+    }
+
     // --- Shared request helpers ---
 
     private <T> T get(String uri, String jwt, Class<T> type) {

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="only light">
+	<meta name="robots" content="noindex">
+	<title>My invitations | EventsRUs</title>
+	<link rel="icon" type="image/svg+xml" href="/assets/images/icon.svg">
+	<link rel="stylesheet" href="/assets/fonts/inter/inter.css">
+	<style>
+		:root { color-scheme: only light; --ink: #14162b; --muted: #566074; --line: #e3e8f2; --blue: #0c83ff; --blue-dark: #0a63c4; --sky: #eaf4ff; --mint: #12b886; --coral: #ff6b57; }
+		*, *::before, *::after { box-sizing: border-box; }
+		body { margin: 0; font-family: "Inter", system-ui, sans-serif; color: var(--ink); background: var(--sky); line-height: 1.5; }
+		:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 8px; }
+		.bar { background: #000; }
+		.bar .in { max-width: 920px; margin: 0 auto; padding: .8rem 1.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+		.bar img { height: 30px; display: block; }
+		.bar form { margin: 0; }
+		.link { background: none; border: 0; color: #fff; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+		main { max-width: 920px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+		.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+		h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -.025em; }
+		.sub { margin: .25rem 0 0; color: var(--muted); }
+		.btn { display: inline-block; border: 0; border-radius: 999px; padding: .7rem 1.3rem; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; background: var(--blue); color: #fff; }
+		.btn:hover { background: var(--blue-dark); }
+		.btn.line { background: #fff; color: var(--ink); border: 2px solid var(--line); }
+		.btn.line:hover { border-color: var(--blue); background: #fff; }
+		.btn.small { padding: .45rem .95rem; font-size: .9rem; }
+		.list { display: grid; gap: .9rem; padding: 0; margin: 0; list-style: none; }
+		.row { background: #fff; border-radius: 22px; padding: 1.1rem 1.3rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; box-shadow: 0 6px 24px rgba(20, 22, 43, .07); animation: pop .35s both; }
+		.row .ico { font-size: 2rem; width: 3.2rem; height: 3.2rem; display: grid; place-items: center; background: var(--sky); border-radius: 50%; }
+		.row .txt { flex: 1 1 220px; min-width: 0; }
+		.row h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+		.row p { margin: .1rem 0 0; color: var(--muted); font-size: .92rem; }
+		.acts { display: flex; flex-wrap: wrap; gap: .5rem; }
+		.chip { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700; background: #fff3cd; color: #7a5b00; }
+		.chip.ok { background: #d8f5ea; color: #0b6b4c; }
+		.chip.hold { background: #ffe0dc; color: #a3281a; }
+		.empty { background: #fff; border-radius: 22px; padding: 2.5rem 1.5rem; text-align: center; }
+		.empty .big { font-size: 3rem; }
+		.overlay { position: fixed; inset: 0; background: rgba(20, 22, 43, .55); display: grid; place-items: center; z-index: 50; padding: 1rem; }
+		.overlay .box { background: #fff; border-radius: 26px; padding: 1.8rem 2rem; text-align: center; max-width: 380px; animation: pop .3s both; }
+		.overlay h2 { margin: 0 0 .5rem; }
+		.overlay .acts { justify-content: center; margin-top: 1.2rem; }
+		@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+		@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+	</style>
+</head>
+<body>
+	<header class="bar"><div class="in">
+		<a href="/invitation"><img src="/assets/images/logo-navbar.svg" alt="EventsRUs"></a>
+		<form action="/logout?next=invitation" method="post"><button class="link" type="submit">Sign out</button></form>
+	</div></header>
+	<main>
+		<div class="top">
+			<div>
+				<h1>My invitations</h1>
+				<p class="sub">Everything you have started or published, saved on your account.</p>
+			</div>
+			<a class="btn" href="/invitation/new?fresh=1">Create a new invitation</a>
+		</div>
+		<ul class="list" id="list" aria-live="polite"></ul>
+	</main>
+
+	<script>
+	(function () {
+		'use strict';
+		var KEY = 'inv:draft:v1', STEPS = ['Details', 'Look', 'Extras', 'Preview', 'Publish'];
+		var TYPE = { BIRTHDAY: ['🎂', 'Birthday'], DEBUT: ['🌹', 'Debut'], WEDDING: ['💍', 'Wedding'], BAPTISM: ['🕊️', 'Baptism'] };
+		var list = document.getElementById('list');
+		function el(tag, attrs) {
+			var e = document.createElement(tag);
+			Object.keys(attrs || {}).forEach(function (k) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'onclick') e.onclick = attrs[k]; else e.setAttribute(k, attrs[k]); });
+			for (var i = 2; i < arguments.length; i++) if (arguments[i]) e.append(arguments[i]);
+			return e;
+		}
+		function api(path, opts) { return fetch(path, opts).then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); }); }
+		function label(d) { return (TYPE[d.type] || ['✉️', d.type])[1]; }
+
+		function popup(d) {
+			var o = el('div', { class: 'overlay', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'pu-h' }, el('div', { class: 'box' },
+				el('div', { style: 'font-size:2.6rem', text: (TYPE[d.type] || ['✉️'])[0] }),
+				el('h2', { id: 'pu-h', text: 'Welcome back!' }),
+				el('p', { text: 'Your ' + label(d).toLowerCase() + ' invitation' + (d.title ? ' "' + d.title + '"' : '') + ' is saved. Do you want to continue with step ' + (d.step + 1) + ' (' + STEPS[Math.min(d.step, 4)] + ')?' }),
+				el('div', { class: 'acts' },
+					el('a', { class: 'btn', href: '/invitation/new?draft=' + d.id, text: 'Yes, continue' }),
+					el('button', { class: 'btn line', type: 'button', text: 'Not now', onclick: function () { o.remove(); } }))));
+			document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', esc); } });
+			document.body.append(o);
+			o.querySelector('a').focus();
+		}
+
+		function row(d, i) {
+			var published = !!d.slug;
+			var chip = null, acts = [];
+			if (published) {
+				var s = d.paymentStatus;
+				chip = el('span', { class: 'chip' + (s === 'VERIFIED' ? ' ok' : s === 'HELD' ? ' hold' : ''), text: s === 'VERIFIED' ? 'Live' : s === 'HELD' ? 'On hold' : s === 'SUBMITTED' ? 'Live, payment being checked' : 'Not paid yet' });
+				acts.push(el('a', { class: 'btn small', href: '/invitation/' + encodeURIComponent(d.slug), text: 'Open invitation' }),
+					el('a', { class: 'btn small line', href: '/invitation/manage/' + encodeURIComponent(d.editToken), text: 'Manage' }));
+			} else {
+				chip = el('span', { class: 'chip', text: 'Draft, next: ' + STEPS[Math.min(d.step, 4)] });
+				acts.push(el('a', { class: 'btn small', href: '/invitation/new?draft=' + d.id, text: 'Continue' }),
+					el('button', { class: 'btn small line', type: 'button', text: 'Delete', onclick: function () {
+						if (confirm('Delete this draft? This cannot be undone.')) api('/invitation-drafts/' + d.id, { method: 'DELETE' }).then(load).catch(function () { alert('Could not delete it. Please try again.'); });
+					} }));
+			}
+			var r = el('li', { class: 'row', style: 'animation-delay:' + (i * 60) + 'ms' },
+				el('div', { class: 'ico', 'aria-hidden': 'true', text: (TYPE[d.type] || ['✉️'])[0] }),
+				el('div', { class: 'txt' }, el('h2', { text: d.title || 'Untitled ' + label(d).toLowerCase() + ' invitation' }),
+					el('p', {}, chip, el('span', { text: ' ' + label(d) + ', saved ' + new Date(d.updatedAt).toLocaleDateString() }))),
+				el('div', { class: 'acts' }, acts[0], acts[1]));
+			return r;
+		}
+
+		var popupShown = false;
+		function load(importedId) {
+			return api('/invitation-drafts').then(function (rows) {
+				list.replaceChildren();
+				if (!rows.length) {
+					list.append(el('li', { class: 'empty' }, el('div', { class: 'big', 'aria-hidden': 'true', text: '🎈' }),
+						el('h2', { text: 'No invitations yet' }), el('p', { class: 'sub', text: 'Create your first one. It takes about five minutes.' }),
+						el('p', {}, el('a', { class: 'btn', href: '/invitation/new?fresh=1', text: 'Create an invitation' }))));
+					return;
+				}
+				rows.forEach(function (d, i) { list.append(row(d, i)); });
+				var pick = importedId ? rows.filter(function (d) { return d.id === importedId; })[0] : rows.filter(function (d) { return !d.slug; })[0];
+				if (pick && !pick.slug && !popupShown && (importedId || !sessionStorage.getItem('inv:popup'))) {
+					popupShown = true;
+					try { sessionStorage.setItem('inv:popup', '1'); } catch (e) { /* ignore */ }
+					popup(pick);
+				}
+			}).catch(function (st) {
+				if (st === 401) { location.href = '/invitation/login'; return; }
+				list.replaceChildren(el('li', { class: 'empty' }, el('p', { text: 'We could not load your invitations. Please refresh the page.' })));
+			});
+		}
+
+		// Work started before signing in is kept in this browser: move it onto the account first.
+		var local = null;
+		try { local = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* ignore */ }
+		if (local && local.S && (local.S.honoree || local.S.venue || local.S.title)) {
+			api('/invitation-drafts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+				type: local.S.type, title: (local.S.title || local.S.honoree || '').slice(0, 160), step: Math.min(local.step || 0, 3), state: JSON.stringify(local.S) }) })
+				.then(function (d) { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } return load(d.id); })
+				.catch(function () { return load(); });
+		} else load();
+	})();
+	</script>
+</body>
+</html>

@@ -16,6 +16,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class NavController {
 
+    @org.springframework.beans.factory.annotation.Value("${recaptcha.site-key}")
+    private String recaptchaSiteKey;
+
     @GetMapping("/")
     public String index(HttpSession session) {
         if (WebSession.isLoggedIn(session)) {
@@ -31,6 +34,34 @@ public class NavController {
             return "redirect:/planner/dashboard";
         }
         return "landing";
+    }
+
+    // Public landing page for the paid digital-invitation product (static for now; the order flow comes later).
+    @GetMapping({"/invitation", "/invitation/"})
+    public String invitation() {
+        return "invitation";
+    }
+
+    // The rest of the invitation product. The pages read the slug / secret token from the URL and call /invitation-api/**.
+    @GetMapping("/invitation/new")
+    public String invitationNew(org.springframework.ui.Model model) {
+        model.addAttribute("recaptchaSiteKey", recaptchaSiteKey);
+        return "invitation-new";
+    }
+
+    @GetMapping("/invitation/dashboard")
+    public String invitationDashboard(jakarta.servlet.http.HttpSession session) {
+        return com.web.eventsrus.backend.WebSession.isLoggedIn(session) ? "invitation-dashboard" : "redirect:/invitation/login";
+    }
+
+    @GetMapping("/invitation/manage/{token}")
+    public String invitationManage() {
+        return "invitation-manage";
+    }
+
+    @GetMapping("/invitation/{slug}")
+    public String invitationView() {
+        return "invitation-view";
     }
 
     @GetMapping("/terms")

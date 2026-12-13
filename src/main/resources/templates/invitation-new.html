@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="only light">
+	<meta name="robots" content="noindex">
+	<title>Create your invitation | EventsRUs</title>
+	<link rel="icon" type="image/svg+xml" href="/assets/images/icon.svg">
+	<link rel="stylesheet" href="/assets/fonts/inter/inter.css">
+	<link rel="stylesheet" href="/assets/invitation/invitation.css?v=3">
+	<link rel="stylesheet" href="/assets/invitation/wizard.css?v=7">
+</head>
+<body>
+	<header class="bar"><div class="wrap">
+		<a href="/invitation"><img src="/assets/images/logo-navbar.svg" alt="EventsRUs"></a>
+		<a href="/invitation">About invitations</a>
+	</div></header>
+
+	<div class="app" id="app" data-type="BIRTHDAY">
+		<div class="layout">
+			<aside class="stage" id="stage" aria-hidden="true"></aside>
+			<main class="col">
+				<p id="page-note" class="hide"></p>
+				<ol class="dots" id="dots" aria-label="Progress"></ol>
+				<div id="box"></div>
+				<div class="navrow" id="nav"></div>
+				<noscript><p class="error">This page needs JavaScript to create your invitation.</p></noscript>
+			</main>
+		</div>
+	</div>
+
+	<script src="/assets/invitation/invitation-art.js?v=3"></script>
+	<script src="/assets/invitation/invitation.js?v=3"></script>
+	<!-- reCAPTCHA v3: invisible bot check, a fresh token is requested when the invitation is published. -->
+	<script th:src="@{https://www.google.com/recaptcha/api.js(render=${recaptchaSiteKey})}"></script>
+	<meta name="recaptcha-site-key" th:content="${recaptchaSiteKey}">
+	<script src="/assets/invitation/wizard.js?v=15"></script>
+</body>
+</html>

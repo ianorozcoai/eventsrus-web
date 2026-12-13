@@ -13,11 +13,11 @@ The browser-facing site. It has no database. Every data call goes to `eventsrus-
 - Support contact: `support@eventsrus.app`.
 
 ## Deployment
-Web and backend are both hosted on Railway, project `eventsrus`, single `production` environment (confirmed from Ian's Railway screenshot, 2026-10-16).
+Web and backend are both hosted on AWS EC2 (Singapore) with docker compose and Caddy, since 2026-12-08 (before that Railway). Details and deploy steps: `docs/coding/AWS-HOSTING.md` in the project root. Pushing to `main` does not deploy.
 - Web: https://eventsrus.app
 - Backend API: https://api.eventsrus.app
-- DNS chain: the domain `eventsrus.app` is registered at GoDaddy, its nameservers point to Cloudflare (DNS and the R2 CDN at `cdn.eventsrus.app`), and Cloudflare records point to Railway. A DNS or domain change must be done in Cloudflare, not GoDaddy (reported by Ian, 2026-10-16).
-- Production database: a Postgres service with a volume inside the same Railway project (not Supabase).
+- DNS chain: the domain `eventsrus.app` is registered at GoDaddy, its nameservers point to Cloudflare (DNS and the R2 CDN at `cdn.eventsrus.app`), and Cloudflare A records (DNS only) point to the AWS Elastic IP 13.228.54.65. A DNS or domain change must be done in Cloudflare, not GoDaddy (reported by Ian, 2026-10-16).
+- Production database: a Postgres container on the same AWS server (not Supabase).
 
 ## Related
 - Backend API: `../eventsrus-backend/eventsrus-backend.md`

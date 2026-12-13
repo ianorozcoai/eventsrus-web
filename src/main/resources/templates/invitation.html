@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="only light">
+	<title>Digital invitations with RSVP | EventsRUs</title>
+	<th:block th:replace="~{fragments/seo :: meta('/invitation', 'Digital invitations with RSVP | EventsRUs', 'Make a digital invitation for your birthday, baptism, debut or wedding. Add your details and photos, preview it free, and share one link. From 99 pesos.')}"></th:block>
+
+	<link rel="icon" type="image/svg+xml" th:href="@{/assets/images/icon.svg}">
+	<link rel="icon" type="image/png" sizes="32x32" th:href="@{/assets/images/favicon-32x32.png}">
+	<link rel="apple-touch-icon" th:href="@{/assets/images/apple-touch-icon.png}">
+	<link th:href="@{/assets/fonts/inter/inter.css}" rel="stylesheet" type="text/css">
+
+	<!--/* Standalone page on purpose: it does not load all.min.css (the dashboard shell), so none of that
+	     stylesheet's body/overflow rules or its ph- icon rules can touch it. Class names here avoid the ph- prefix. */-->
+	<style>
+		:root {
+			color-scheme: only light;
+			--ink: #14162b;
+			--muted: #566074;
+			--line: #e3e8f2;
+			--sky: #eaf4ff;
+			--blue: #0c83ff;
+			--blue-dark: #0a63c4;
+			--sun: #ffd23f;
+			--coral: #ff6b57;
+			--mint: #12b886;
+		}
+		*, *::before, *::after { box-sizing: border-box; }
+		html { scroll-behavior: smooth; }
+		body { margin: 0; font-family: "Inter", system-ui, sans-serif; color: var(--ink); background: #fff; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+		h1, h2, h3, p, ul { margin: 0; }
+		h1, h2, h3 { letter-spacing: -.025em; text-wrap: balance; line-height: 1.12; }
+		a { color: inherit; }
+		:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+		.wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.5rem; }
+
+		/* Header */
+		.bar { background: #000; }
+		.bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+		.bar img { height: 26px; width: auto; display: block; }
+		.bar a.home { color: rgba(255,255,255,.8); text-decoration: none; font-size: .9rem; font-weight: 600; }
+		.bar a.home:hover { color: #fff; }
+
+		/* Buttons */
+		.btn { display: inline-block; border-radius: 100px; font-weight: 700; padding: .85rem 1.8rem; text-decoration: none; border: 2px solid transparent; cursor: pointer; font: inherit; font-weight: 700; line-height: 1.2; }
+		.btn-main { background: var(--blue); color: #fff; }
+		.btn-main:hover { background: var(--blue-dark); }
+		.btn-line { border-color: var(--ink); color: var(--ink); background: transparent; }
+		.btn-line:hover { background: var(--ink); color: #fff; }
+
+		/* Hero */
+		.hero { background: var(--sky); overflow: hidden; }
+		.hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 3rem; align-items: center; padding-top: 4.5rem; padding-bottom: 4.5rem; }
+		.hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); font-weight: 800; }
+		.hero .sub { margin-top: 1.25rem; font-size: 1.15rem; color: var(--muted); max-width: 31rem; }
+		.hero .sub strong { color: var(--ink); }
+		.hero-cta { margin-top: 2rem; display: flex; gap: .9rem; flex-wrap: wrap; }
+		.hero .fine { margin-top: 1.1rem; font-size: .9rem; color: var(--muted); }
+
+		/* The sample invitation inside a phone: the one memorable thing on this page */
+		.stage { display: flex; justify-content: center; }
+		.phone { width: 300px; background: #101322; border-radius: 40px; padding: 11px; box-shadow: 0 30px 60px -20px rgba(20,22,43,.45); transform: rotate(2.5deg); }
+		.screen { background: #fff; border-radius: 30px; overflow: hidden; min-height: 560px; display: flex; flex-direction: column; }
+		.sample-tag { align-self: flex-start; margin: .8rem 0 0 .9rem; font-size: .7rem; font-weight: 700; background: #f0f2f8; color: var(--muted); border-radius: 100px; padding: .15rem .6rem; }
+		.cover { position: relative; margin: .7rem .9rem 0; border-radius: 20px; background: linear-gradient(160deg, #6ec1ff, #0c83ff); height: 190px; overflow: hidden; color: #fff; }
+		.cover .t { position: absolute; left: 1.1rem; bottom: 1rem; }
+		.cover .t small { display: block; font-size: .78rem; font-weight: 600; opacity: .9; }
+		.cover .t b { display: block; font-size: 1.85rem; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; }
+		.balloon { position: absolute; width: 46px; height: 58px; border-radius: 50% 50% 48% 48%; }
+		.balloon::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 46px; background: rgba(255,255,255,.7); }
+		.b1 { background: var(--sun); right: 1.4rem; top: .8rem; }
+		.b2 { background: var(--coral); right: 4.6rem; top: 2.1rem; transform: scale(.82); }
+		.b3 { background: #fff; right: .9rem; top: 5rem; transform: scale(.66); opacity: .95; }
+		.facts { padding: 1rem 1.1rem .4rem; }
+		.facts .when { font-weight: 800; font-size: 1.02rem; }
+		.facts .where { color: var(--muted); font-size: .88rem; margin-top: .1rem; }
+		.count { display: flex; gap: .45rem; margin: .8rem 1.1rem 0; }
+		.count div { flex: 1; text-align: center; background: var(--sky); border-radius: 12px; padding: .5rem 0; }
+		.count b { display: block; font-size: 1.15rem; font-weight: 800; }
+		.count span { font-size: .68rem; color: var(--muted); font-weight: 600; }
+		.music { margin: .8rem 1.1rem 0; display: flex; align-items: center; gap: .55rem; font-size: .82rem; color: var(--muted); }
+		.music i { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+		.music i s { width: 3px; background: var(--blue); border-radius: 2px; display: block; }
+		.music i s:nth-child(1) { height: 6px; } .music i s:nth-child(2) { height: 13px; } .music i s:nth-child(3) { height: 9px; }
+		.rsvp { margin: auto 1.1rem 1.1rem; padding-top: 1rem; }
+		.rsvp p { font-size: .8rem; font-weight: 700; margin-bottom: .45rem; }
+		.rsvp .row { display: flex; gap: .5rem; }
+		.rsvp button { flex: 1; font: inherit; font-size: .88rem; font-weight: 700; border-radius: 12px; border: 2px solid var(--line); background: #fff; color: var(--ink); padding: .65rem .3rem; cursor: pointer; }
+		.rsvp button:hover { border-color: var(--blue); }
+		.rsvp button[aria-pressed="true"] { background: var(--mint); border-color: var(--mint); color: #fff; }
+		.rsvp .thanks { margin-top: .6rem; font-size: .82rem; color: var(--muted); min-height: 1.3em; }
+
+		/* Sections */
+		.sec { padding: 5rem 0; }
+		.sec h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; }
+		.sec .lead { margin-top: .8rem; color: var(--muted); font-size: 1.05rem; max-width: 36rem; }
+
+		/* What's included: a plain ruled list, not cards */
+		.incl { margin-top: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; list-style: none; padding: 0; }
+		.incl li { border-top: 1px solid var(--line); padding: 1.1rem 0; }
+		.incl b { display: block; font-size: 1.02rem; }
+		.incl span { color: var(--muted); font-size: .95rem; }
+
+		/* Prices */
+		.prices { background: #f7f9fd; }
+		.plans { margin-top: 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: stretch; }
+		.plan { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 1.8rem; display: flex; flex-direction: column; }
+		.plan.featured { border: 2px solid var(--blue); position: relative; }
+		.plan h3 { font-size: 1.25rem; font-weight: 800; }
+		.plan .tag { position: absolute; top: -.8rem; left: 1.5rem; background: var(--sun); color: var(--ink); font-size: .78rem; font-weight: 800; border-radius: 100px; padding: .2rem .8rem; }
+		.price { margin: 1rem 0 .3rem; font-size: 2.8rem; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+		.price small { font-size: 1rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+		.plan .note { color: var(--muted); font-size: .92rem; flex: 1; }
+		.plan .btn { margin-top: 1.5rem; text-align: center; }
+		.paynote { margin-top: 1.5rem; color: var(--muted); font-size: .92rem; }
+
+		/* Steps: a real sequence, so these are numbered */
+		.steps { margin-top: 2.5rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; list-style: none; padding: 0; counter-reset: s; }
+		.steps li { counter-increment: s; }
+		.steps li::before { content: counter(s); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--ink); color: #fff; font-weight: 800; margin-bottom: .9rem; }
+		.steps b { display: block; font-size: 1.1rem; margin-bottom: .25rem; }
+		.steps span { color: var(--muted); }
+
+		/* FAQ */
+		.faq { margin-top: 2rem; max-width: 46rem; }
+		.faq details { border-top: 1px solid var(--line); padding: 1.1rem 0; }
+		.faq details:last-child { border-bottom: 1px solid var(--line); }
+		.faq summary { font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+		.faq summary::-webkit-details-marker { display: none; }
+		.faq summary::after { content: "+"; font-size: 1.4rem; line-height: 1; color: var(--blue); }
+		.faq details[open] summary::after { content: "\2212"; }
+		.faq details p { margin-top: .7rem; color: var(--muted); }
+
+
+		footer { padding: 2rem 0 2.5rem; font-size: .9rem; color: var(--muted); }
+		footer .wrap { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; }
+		footer a { text-decoration: none; }
+		footer a:hover { color: var(--ink); text-decoration: underline; }
+
+		.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 140%); background: var(--ink); color: #fff; padding: .8rem 1.3rem; border-radius: 14px; font-weight: 600; font-size: .95rem; box-shadow: 0 10px 30px rgba(0,0,0,.25); transition: transform .25s ease, opacity .25s ease; max-width: calc(100% - 2rem); z-index: 10; opacity: 0; visibility: hidden; }
+		.toast.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+
+		@media (max-width: 880px) {
+			.hero .wrap { grid-template-columns: 1fr; padding-top: 3rem; padding-bottom: 3.5rem; }
+			.phone { transform: none; }
+			.plans { grid-template-columns: 1fr; }
+			.steps { grid-template-columns: 1fr; gap: 1.5rem; }
+			.incl { grid-template-columns: 1fr; }
+			.sec { padding: 3.5rem 0; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			html { scroll-behavior: auto; }
+			.toast { transition: none; }
+		}
+	</style>
+</head>
+<body>
+
+	<header class="bar">
+		<div class="wrap">
+			<a th:href="@{/invitation}"><img th:src="@{/assets/images/logo-navbar.svg}" alt="EventsRUs"></a>
+		</div>
+	</header>
+
+	<main>
+		<section class="hero">
+			<div class="wrap">
+				<div>
+					<h1>A digital invitation your guests can RSVP to</h1>
+					<p class="sub">Add your event details and photos, preview it free, then share one link. <strong>Birthdays and baptisms are &#8369;99. Debuts and weddings are &#8369;499.</strong></p>
+					<div class="hero-cta">
+						<a class="btn btn-main" href="/invitation/new">Preview yours free</a>
+						<a class="btn btn-line" href="#prices">See prices</a>
+					</div>
+					<p class="fine">Pay with GCash only after you like the preview.</p>
+				</div>
+
+				<div class="stage" aria-label="Sample birthday invitation">
+					<div class="phone">
+						<div class="screen">
+							<span class="sample-tag">Sample invitation</span>
+							<div class="cover">
+								<div class="balloon b1"></div>
+								<div class="balloon b2"></div>
+								<div class="balloon b3"></div>
+								<div class="t"><small>You're invited to</small><b>Mika turns 7!</b></div>
+							</div>
+							<div class="facts">
+								<div class="when" id="demo-when">Saturday, 3:00 PM</div>
+								<div class="where">Sunshine Garden Hall, Quezon City</div>
+							</div>
+							<div class="count" aria-hidden="true">
+								<div><b id="cd-d">30</b><span>days</span></div>
+								<div><b id="cd-h">05</b><span>hours</span></div>
+								<div><b id="cd-m">12</b><span>mins</span></div>
+							</div>
+							<div class="rsvp">
+								<p>Will you come?</p>
+								<div class="row">
+									<button type="button" class="js-rsvp" data-msg="Yay! Mika can't wait to see you." aria-pressed="false">Yes, I'll be there</button>
+									<button type="button" class="js-rsvp" data-msg="Thanks for letting us know." aria-pressed="false">Can't make it</button>
+								</div>
+								<div class="thanks" id="rsvp-msg" aria-live="polite">Try it. Guests answer with one tap.</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="sec">
+			<div class="wrap">
+				<h2>Everything guests need, in one link</h2>
+				<p class="lead">No app to install. Guests open the link on their phone, see the details and answer.</p>
+				<ul class="incl">
+					<li><b>Your own link</b><span>Send it by Messenger, Viber or text. It looks right on any phone.</span></li>
+					<li><b>RSVP and guest list</b><span>See who is coming, and read the messages guests leave.</span></li>
+					<li><b>Your own photos</b><span>Upload a cover photo and a gallery to show off the celebrant.</span></li>
+					<li><b>Edit any time</b><span>Change the time or the venue and the same link updates for everyone.</span></li>
+					<li><b>Map and directions</b><span>One tap opens the venue in Google Maps or Waze.</span></li>
+					<li><b>Countdown and dress code</b><span>Guests see how many days are left and what to wear.</span></li>
+				</ul>
+			</div>
+		</section>
+
+		<section class="sec prices" id="prices">
+			<div class="wrap">
+				<h2>Simple prices, paid once per event</h2>
+				<p class="lead">Preview your invitation free. You pay only when you are happy with it. No subscription.</p>
+				<div class="plans">
+					<div class="plan featured">
+						<span class="tag">Introductory price</span>
+						<h3>Birthday and baptism</h3>
+						<div class="price">&#8369;99 <small>per event</small></div>
+						<p class="note">Kids' parties, milestone birthdays, surprise parties and christenings. Add the parents and godparents for a baptism. Less than a coffee for a link your whole guest list can use.</p>
+						<a class="btn btn-main" href="/invitation/new">Start free preview</a>
+					</div>
+					<div class="plan">
+						<h3>Debut and wedding</h3>
+						<div class="price">&#8369;499 <small>per event</small></div>
+						<p class="note">Debut: add your 18 roses and 18 candles. Wedding: add your entourage, ninongs and ninangs, a gift registry, and GCash, Maya or bank QR codes for money gifts.</p>
+						<a class="btn btn-line" href="/invitation/new">Start free preview</a>
+					</div>
+				</div>
+				<p class="paynote">Other events, such as anniversaries and company parties, are coming soon.</p>
+			</div>
+		</section>
+
+		<section class="sec">
+			<div class="wrap">
+				<h2>How it works</h2>
+				<ol class="steps">
+					<li><b>Add your details and pick a look</b><span>Choose your event, enter the date and place, then pick a design. Add photos and a message. It takes about five minutes.</span></li>
+					<li><b>Preview it free</b><span>See exactly what your guests will see before you pay anything.</span></li>
+					<li><b>Pay with GCash and share</b><span>Send the payment screenshot. Your invitation goes live right away, with its own link.</span></li>
+				</ol>
+			</div>
+		</section>
+
+		<section class="sec prices">
+			<div class="wrap">
+				<h2>Questions</h2>
+				<div class="faq">
+					<details>
+						<summary>Do I need an account?</summary>
+						<p>After you pick a design, you sign in with Google. That saves your work so you can finish it later on any phone or computer, and find all your invitations in one place. It is free, and your details stay private.</p>
+					</details>
+					<details>
+						<summary>How do I pay?</summary>
+						<p>Scan our GCash QR code, then upload the payment screenshot and the reference number. Your invitation goes live immediately.</p>
+					</details>
+					<details>
+						<summary>What happens if my payment cannot be confirmed?</summary>
+						<p>We check every payment. If we cannot find yours, we pause your link and contact you for more proof. Once it is confirmed, the link works again.</p>
+					</details>
+					<details>
+						<summary>Can I change the details after I publish?</summary>
+						<p>Yes. A new venue or a new time updates on the same link, so you never have to resend it.</p>
+					</details>
+					<details>
+						<summary>Do my guests need an app or an account?</summary>
+						<p>No. They open the link on any phone and tap to answer.</p>
+					</details>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<div class="wrap">
+			<span>&copy; 2026 EventsRUs</span>
+			<a href="mailto:support@eventsrus.app">support@eventsrus.app</a>
+			<a th:href="@{/terms}">Terms &amp; Agreement</a>
+			<a th:href="@{/privacy}">Privacy Policy</a>
+		</div>
+	</footer>
+
+	<script>
+		// Sample party is always 30 days away at 3 PM, so the date and countdown never look stale.
+		(function () {
+			var t = new Date();
+			t.setDate(t.getDate() + 30);
+			t.setHours(15, 0, 0, 0);
+			document.getElementById('demo-when').textContent =
+				t.toLocaleDateString('en-PH', { weekday: 'long', day: 'numeric', month: 'long' }) + ', 3:00 PM';
+			function tick() {
+				var ms = Math.max(0, t - new Date());
+				var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+				document.getElementById('cd-d').textContent = Math.floor(ms / 864e5);
+				document.getElementById('cd-h').textContent = pad(Math.floor(ms / 36e5) % 24);
+				document.getElementById('cd-m').textContent = pad(Math.floor(ms / 6e4) % 60);
+			}
+			tick();
+			setInterval(tick, 30000);
+		})();
+
+		// RSVP demo in the sample phone: one tap changes the button and the message.
+		var rsvpButtons = document.querySelectorAll('.js-rsvp');
+		var rsvpMsg = document.getElementById('rsvp-msg');
+		rsvpButtons.forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				rsvpButtons.forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+				btn.setAttribute('aria-pressed', 'true');
+				rsvpMsg.textContent = btn.getAttribute('data-msg');
+			});
+		});
+
+	</script>
+</body>
+</html>

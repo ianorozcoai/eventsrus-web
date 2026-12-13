@@ -72,6 +72,15 @@ public class AuthWebController {
         return "redirect:/vendor/";
     }
 
+    /** Sign-in for the invitation creator (after step 2); lands on the "My invitations" dashboard. */
+    @GetMapping("/invitation/login")
+    public String invitationLogin(HttpSession session, Model model) {
+        if (WebSession.isLoggedIn(session)) {
+            return "redirect:/invitation/dashboard";
+        }
+        return loginPage(model, "invitation");
+    }
+
     private String loginPage(Model model, String intent) {
         model.addAttribute("googleClientId", googleClientId);
         model.addAttribute("intent", intent);
@@ -96,7 +105,9 @@ public class AuthWebController {
         try {
             BackendAuthResponse auth = backendClient.loginWithGoogle(idToken, intent);
             WebSession.store(session, auth);
-            String redirectTo = "planner".equals(intent)
+            String redirectTo = "invitation".equals(intent)
+                    ? "/invitation/dashboard"
+                    : "planner".equals(intent)
                     ? "/planner/dashboard"
                     : ("VENDOR".equals(auth.role()) ? "/vendor/dashboard" : "/vendor/onboarding");
             return new LoginResult(true, null, redirectTo);
@@ -106,9 +117,9 @@ public class AuthWebController {
     }
 
     @PostMapping("/logout")
-    public String logout(HttpSession session) {
+    public String logout(HttpSession session, @RequestParam(required = false) String next) {
         session.invalidate();
-        return "redirect:/";
+        return "invitation".equals(next) ? "redirect:/invitation" : "redirect:/";
     }
 
     public record LoginResult(boolean success, String error, String redirectTo) {
